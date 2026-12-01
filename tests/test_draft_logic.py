@@ -28,9 +28,9 @@ def test_global_ban_excludes_last_finished_game_factions(manager):
     # Első, már lezárt meccs: 4 különböző fajt választanak
     chosen_ids = {factions[0].id, factions[1].id, factions[2].id, factions[3].id}
     manager.create_manual_game(
-    date_obj=datetime.now(),
-    player_faction_pairs=list(zip([p.id for p in players], chosen_ids)),
-)
+        date_obj=datetime.now(),
+        player_faction_pairs=list(zip([p.id for p in players], chosen_ids)),
+    )
 
 
     # Új sorsolás: az előző lezárt meccs fajai ne jelenjenek meg
