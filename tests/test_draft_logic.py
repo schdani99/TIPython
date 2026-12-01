@@ -1,7 +1,7 @@
 import pytest
 
 from db_manager import DRAFT_SIZE, DraftError
-
+from datetime import datetime
 
 def _create_players(manager, count=6):
     return [manager.add_player(f"Player {i}") for i in range(1, count + 1)]
@@ -28,11 +28,10 @@ def test_global_ban_excludes_last_finished_game_factions(manager):
     # Első, már lezárt meccs: 4 különböző fajt választanak
     chosen_ids = {factions[0].id, factions[1].id, factions[2].id, factions[3].id}
     manager.create_manual_game(
-        date_obj=manager.session.query(
-            manager.session.bind.dialect.name
-        ).statement if False else __import__("datetime").datetime.now(),
-        player_faction_pairs=list(zip([p.id for p in players], chosen_ids)),
-    )
+    date_obj=datetime.now(),
+    player_faction_pairs=list(zip([p.id for p in players], chosen_ids)),
+)
+
 
     # Új sorsolás: az előző lezárt meccs fajai ne jelenjenek meg
     next_game = manager.start_new_game_draft([p.id for p in players])

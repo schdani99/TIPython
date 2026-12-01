@@ -14,4 +14,7 @@ def manager(tmp_path):
 
     mgr = TIManager(database_url=test_url, create_tables=True)
     yield mgr
-    Session.remove()
+    if hasattr(mgr, "session") and mgr.session is not None:
+        mgr.session.close()
+    if hasattr(Session, "remove"):
+        Session.remove()
