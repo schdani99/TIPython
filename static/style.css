@@ -1,0 +1,167 @@
+/* --- UNIVERZÁLIS HÁTTÉR ÉS STÍLUS --- */
+body {
+    background: url("images/background.jpg") no-repeat center center fixed;
+    background-size: cover;
+    color: #e0e0e0;
+    font-family: 'Arial', sans-serif;
+    min-height: 100vh;
+}
+
+/* --- SÖTÉTÍTŐ FÓLIA --- */
+body::before {
+    content: "";
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: -1;
+}
+
+/* --- CÍMSOROK (TI4 Sárga/Arany) --- */
+h1, h2, h3, h4, h5, h6 {
+    color: #ffc107 !important;
+    text-transform: uppercase;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+}
+
+/* --- KÁRTYÁK ÉS DOBOZOK (Üveg hatás) --- */
+.card, .list-group-item, .box {
+    background-color: rgba(30, 30, 30, 0.9) !important;
+    border: 1px solid #555;
+    color: #fff;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+}
+
+.card-header {
+    background-color: rgba(0, 0, 0, 0.6) !important;
+    border-bottom: 1px solid #ffc107;
+    color: #ffc107 !important;
+}
+
+/* --- INPUT MEZŐK --- */
+input[type="text"],
+input[type="number"],
+select,
+textarea {
+    background-color: rgba(0, 0, 0, 0.7);
+    color: #ffc107;
+    border: 1px solid #666;
+    padding: 8px;
+    border-radius: 4px;
+    width: 100%;
+}
+input:focus {
+    outline: none;
+    border-color: #ffc107;
+    box-shadow: 0 0 10px rgba(255, 193, 7, 0.5);
+}
+
+.form-check-input {
+    background-color: #444;
+    border-color: #666;
+}
+.form-check-input:checked {
+    background-color: #ffc107;
+    border-color: #ffc107;
+}
+label {
+    color: #ddd;
+    font-weight: 500;
+}
+
+/* --- NAVIGÁCIÓS SÁV --- */
+.navbar {
+    background-color: rgba(0, 0, 0, 0.9) !important;
+    border-bottom: 2px solid #ffc107;
+}
+.navbar-brand {
+    color: #ffc107 !important;
+    font-weight: bold;
+    font-size: 1.5rem;
+}
+
+/* --- GOMBOK --- */
+.btn-primary {
+    background-color: #0d6efd;
+    border: none;
+}
+.btn-success {
+    background-color: #198754;
+    border: 1px solid #198754;
+}
+.btn-outline-warning {
+    color: #ffc107;
+    border-color: #ffc107;
+}
+.btn-outline-warning:hover {
+    background-color: #ffc107;
+    color: #000;
+}
+
+/* --- DRAFT OLDAL: fajválasztó gombok --- */
+.faction-option {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 80px;
+    padding: 0;
+    overflow: hidden;
+    text-align: left;
+    border: 1px solid #555;
+    background-color: #222;
+    background-size: cover;
+    background-position: center;
+    transition: all 0.3s ease;
+}
+.faction-option::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.4) 100%);
+}
+.faction-option .faction-label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 100%;
+    padding: 0 1rem;
+    font-size: 1.25rem;
+    font-weight: bold;
+    color: #f8f9fa;
+    text-shadow: 2px 2px 4px #000;
+}
+.faction-option.is-selected {
+    border: 2px solid #ffc107;
+    box-shadow: 0 0 15px rgba(255, 193, 7, 0.4);
+    transform: scale(1.02);
+}
+.faction-option.is-selected .faction-label { color: #ffc107; }
+
+/* --- DRAFT OLDAL: négyzet alakú "+" gomb --- */
+.add-player-card {
+    width: 120px;
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+    background-color: rgba(30, 30, 30, 0.9);
+    border: 1px solid #555;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.add-player-card:hover {
+    transform: scale(1.05);
+    border-color: #ffc107;
+    box-shadow: 0 0 15px rgba(255, 193, 7, 0.4);
+}
+.add-player-plus { font-size: 3.5rem; line-height: 1; color: #ffc107; }
+
+/* --- ELŐZMÉNYEK: győztes trófea gomb --- */
+.trophy-btn { background: none; border: 0; padding: 0; font-size: 1.5rem; line-height: 1; }
+.trophy-btn .trophy { filter: grayscale(100%); opacity: 0.2; transition: all 0.2s; }
+.trophy-btn:hover .trophy { opacity: 0.6; }
+.trophy-btn .trophy.is-winner { filter: none; opacity: 1; text-shadow: 0 0 10px #ffc107; }
