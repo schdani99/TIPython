@@ -29,12 +29,6 @@ jobs:
           DATABASE_URL: "sqlite:///./ci_ti_manager.db"
         run: python -m pytest -v
 
-      - name: Run unit and draft logic tests
-        env:
-          TI_SECRET_KEY: "ci-test-secret"
-          DATABASE_URL: "sqlite:///./ci_ti_manager.db"
-        run: python -m pytest -v
-
       - name: Migrations build an empty DB and match the models
         env:
           DATABASE_URL: "sqlite:///./ci_migration_check.db"
