@@ -27,5 +27,4 @@ jobs:
         env:
           TI_SECRET_KEY: "ci-test-secret"
           DATABASE_URL: "sqlite:///./ci_ti_manager.db"
-          TEST_DATABASE_URL: "sqlite:///./ci_test_draft.db"
         run: python -m pytest -v

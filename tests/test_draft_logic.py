@@ -4,7 +4,12 @@ from db_manager import DRAFT_SIZE, DraftError
 from datetime import datetime
 
 def _create_players(manager, count=6):
-    return [manager.add_player(f"Player {i}") for i in range(1, count + 1)]
+    players = []
+    for i in range(1, count + 1):
+        p = manager.add_player(f"Player {i}")
+        assert p is not None, f"Failed to create Player {i}"
+        players.append(p)
+    return players
 
 
 def test_draft_deals_three_unique_factions_per_player(manager):
