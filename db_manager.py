@@ -279,7 +279,11 @@ class TIManager:
 
     @staticmethod
     def _pick_pool(all_factions, played, offered, global_ban, taken, who, late_join=False):
-        """Egyre lazább szabályokkal keres elég nagy kalapot."""
+        """Egyre lazább szabályokkal keres elég nagy kalapot.
+
+        Utólag hozzáadott játékosnál (late_join) a kalap eleve a "maradék", ezért ha
+        kevesebb mint 2*DRAFT_SIZE faj marad, először az 'előző meccs fajai' tiltás
+        lazul, hogy ne jöjjön ki szinte mindig ugyanaz a három."""
         if late_join:
             tiers = [
                 (played | offered | taken | global_ban, 2 * DRAFT_SIZE, None),
@@ -306,11 +310,13 @@ class TIManager:
         log.critical("   %s: nincs elég egyedi faj, minden faj kalapba kerül!", who)
         return list(all_factions)
 
-    def _draft_for(self, game, player, all_factions, global_ban, taken):
+    def _draft_for(self, game, player, all_factions, global_ban, taken,
+                   late_join=False):
         """Kisorsol DRAFT_SIZE fajt a játékosnak és létrehozza a résztvevőt.
         A `taken` halmazt frissíti a kisorsolt fajokkal."""
         played, offered = self._player_ban_ids(player.id)
-        pool = self._pick_pool(all_factions, played, offered, global_ban, taken, player.name)
+        pool = self._pick_pool(all_factions, played, offered, global_ban, taken,
+                               player.name, late_join)
         drawn = random.sample(pool, DRAFT_SIZE)
         taken.update(f.id for f in drawn)
 
@@ -320,7 +326,8 @@ class TIManager:
         )
         game.participants.append(participant)
         self.session.flush()
-        log.info("   %s -> %s", player.name, ", ".join(f.name for f in drawn))
+        log.info("   %s -> %s (kalap: %d faj)", player.name,
+                 ", ".join(f.name for f in drawn), len(pool))
         return participant
 
     def start_new_game_draft(self, player_ids):
@@ -367,6 +374,6 @@ class TIManager:
         log.info("UTÓLAGOS HOZZÁADÁS: %s (Game %s)", player.name, game.id)
         participant = self._draft_for(
             game, player, self.session.query(Faction).all(),
-            self._global_ban_ids(), taken)
+            self._global_ban_ids(), taken,late_join=True)
         self.session.commit()
         return participant

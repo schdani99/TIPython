@@ -139,3 +139,20 @@ def test_finalize_active_game_removes_unselected_or_deletes_empty_game(manager):
     assert len(finished) == 1
     assert len(finished[0].participants) == 1
     assert finished[0].participants[0].player_id == first_part.player_id
+
+def test_late_joiner_pool_is_relaxed_when_leftover_is_small(manager):
+    """Utólag hozzáadott játékosnál az 'előző meccs' tiltás lazul, ha 6-nál kevesebb faj maradna."""
+    all_factions = manager.get_all_factions()
+    taken = {f.id for f in all_factions[:15]}
+    global_ban = {f.id for f in all_factions[15:19]}
+    played = {f.id for f in all_factions[19:22]}
+
+    strict = manager._pick_pool(all_factions, played, set(), global_ban, taken, "X")
+    late = manager._pick_pool(all_factions, played, set(), global_ban, taken, "X",
+                              late_join=True)
+
+    assert len(strict) == 3                      # normál szabály: kényszerített hármas
+    assert len(late) == 7                        # késői játékos: a global ban lazul
+    assert {f.id for f in late} & global_ban
+    assert not {f.id for f in late} & taken      # a kiosztott fajok továbbra is tiltottak
+    assert not {f.id for f in late} & played
