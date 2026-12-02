@@ -46,29 +46,39 @@ def test_global_ban_excludes_last_finished_game_factions(manager):
     assert offered_in_next.isdisjoint(chosen_ids)
 
 
-def test_player_ban_excludes_own_last_two_played_and_offered(manager):
+def test_player_ban_excludes_own_last_two_played(manager):
     players = _create_players(manager, 3)
     target = players[0]
     factions = manager.get_all_factions()
 
-    # Target korábbi 2 lezárt meccsén két konkrét fajjal játszott
     dt = __import__("datetime").datetime
     manager.create_manual_game(dt(2026, 1, 1), [(target.id, factions[0].id), (players[1].id, factions[2].id), (players[2].id, factions[3].id)])
     manager.create_manual_game(dt(2026, 1, 2), [(target.id, factions[1].id), (players[1].id, factions[4].id), (players[2].id, factions[5].id)])
 
-    # Egy korábbi draftban is felajánlottunk neki egy fajt
+    game = manager.start_new_game_draft([p.id for p in players])
+    offered = set(next(p for p in game.participants if p.player_id == target.id).drafted_ids)
+
+    assert factions[0].id not in offered
+    assert factions[1].id not in offered
+
+
+def test_player_ban_excludes_recently_offered_and_chosen(manager):
+    players = _create_players(manager, 3)
+    target = players[0]
+
+    # A target választ és a meccs lezárul, különben a következő sorsolás törli a drafot
     g_prev = manager.start_new_game_draft([p.id for p in players])
-    prev_target_part = next(p for p in g_prev.participants if p.player_id == target.id)
-    previously_offered_to_target = set(prev_target_part.drafted_ids)
+    prev_part = next(p for p in g_prev.participants if p.player_id == target.id)
+    prev_offered = set(prev_part.drafted_ids)
+    prev_chosen = prev_part.drafted_ids[0]
+    manager.save_player_choice(prev_part.id, prev_chosen)
+    manager.finalize_active_game()
 
-    # Új sorsolás: target ne kapja meg sem a 2 játszott faját, sem az előző draftban látott fajait
     g_new = manager.start_new_game_draft([p.id for p in players])
-    new_target_part = next(p for p in g_new.participants if p.player_id == target.id)
-    new_target_set = set(new_target_part.drafted_ids)
+    new_set = set(next(p for p in g_new.participants if p.player_id == target.id).drafted_ids)
 
-    assert factions[0].id not in new_target_set
-    assert factions[1].id not in new_target_set
-    assert new_target_set.isdisjoint(previously_offered_to_target)
+    assert prev_chosen not in new_set
+    assert new_set.isdisjoint(prev_offered)
 
 
 def test_pick_pool_relaxes_constraints_when_pool_is_tight(manager):
