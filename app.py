@@ -10,7 +10,12 @@ import db_manager
 from db_manager import DraftError, Session, TIManager
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-LOG_PATH = os.path.join(BASE_DIR, '/data/ti_manager.log')
+default_log = "/data/ti_manager.log" if os.path.isdir("/data") else "ti_manager.log"
+LOG_PATH = os.getenv("TI_LOG_PATH", default_log)
+
+log_dir = os.path.dirname(LOG_PATH)
+if log_dir:
+    os.makedirs(log_dir, exist_ok=True)
 MAX_MANUAL_ROWS = 8
 
 # --- Logolás (forgó logfájl, hogy ne nőjön a végtelenségig) ---
