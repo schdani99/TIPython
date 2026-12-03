@@ -217,6 +217,17 @@ def add_manual_game():
         flash(f"Hiba történt: {e}", "error")
     return redirect(url_for('history'))
 
+# ----------------------------------------------------------------------
+# Stats
+# ----------------------------------------------------------------------
+@app.route("/stats")
+def stats():
+    statistics = db.get_statistics(top_n=5)
+    return render_template("stats.html", stats=statistics)
+
+
+
+
 
 if __name__ == '__main__':
     # Debug mód (távoli kódfuttatást engedő debugger!) csak kérésre: TI_DEBUG=1

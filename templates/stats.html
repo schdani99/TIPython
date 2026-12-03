@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h2 class="mb-0">Statisztikák</h2>
+        <small class="text-secondary">
+            Összes sorsolás/játék: {{ stats.total_games }} | Lezárt meccs: {{ stats.finished_games_count }}
+        </small>
+    </div>
+</div>
+
+<div class="d-flex flex-column gap-4 mb-5">
+
+    {# 1. Legtöbbet sorsolt fajok #}
+    <div class="card w-100">
+        <div class="card-header">
+            <h4 class="m-0">Legtöbbet sorsolt fajok</h4>
+        </div>
+        <div class="card-body p-0">
+            {% if stats.most_drafted_factions %}
+            <ul class="list-group list-group-flush">
+                {% for item in stats.most_drafted_factions %}
+                <li class="list-group-item d-flex align-items-center justify-content-between py-2 px-3 gap-3">
+                    <div class="d-flex align-items-center gap-3 flex-wrap">
+                        <span class="badge bg-secondary fs-6">#{{ loop.index }}</span>
+                        <div class="stats-faction-thumb"
+                             style="background-image: url('{{ url_for('static', filename='images/' + (item.name|slugify_faction) + '.jpg') }}');"></div>
+                        <span class="fs-5 fw-bold">{{ item.name }}</span>
+                    </div>
+                    <span class="badge bg-warning text-dark fs-6 px-3 py-2">{{ item.count }}x</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <div class="p-3 text-secondary fst-italic">Még nincs sorsolási adat.</div>
+            {% endif %}
+        </div>
+    </div>
+
+    {# 2. Legtöbbet játszott fajok #}
+    <div class="card w-100">
+        <div class="card-header">
+            <h4 class="m-0">Legtöbbet játszott fajok</h4>
+        </div>
+        <div class="card-body p-0">
+            {% if stats.most_played_factions %}
+            <ul class="list-group list-group-flush">
+                {% for item in stats.most_played_factions %}
+                <li class="list-group-item d-flex align-items-center justify-content-between py-2 px-3 gap-3">
+                    <div class="d-flex align-items-center gap-3 flex-wrap">
+                        <span class="badge bg-secondary fs-6">#{{ loop.index }}</span>
+                        <div class="stats-faction-thumb"
+                             style="background-image: url('{{ url_for('static', filename='images/' + (item.name|slugify_faction) + '.jpg') }}');"></div>
+                        <span class="fs-5 fw-bold">{{ item.name }}</span>
+                    </div>
+                    <span class="badge bg-info text-dark fs-6 px-3 py-2">{{ item.count }}x</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <div class="p-3 text-secondary fst-italic">Még nincs lejátszott faj adat.</div>
+            {% endif %}
+        </div>
+    </div>
+
+    {# 3. Legtöbbet nyert fajok #}
+    <div class="card w-100">
+        <div class="card-header">
+            <h4 class="m-0">Legtöbbet nyert fajok</h4>
+        </div>
+        <div class="card-body p-0">
+            {% if stats.most_won_factions %}
+            <ul class="list-group list-group-flush">
+                {% for item in stats.most_won_factions %}
+                <li class="list-group-item d-flex align-items-center justify-content-between py-2 px-3 gap-3">
+                    <div class="d-flex align-items-center gap-3 flex-wrap">
+                        <span class="badge bg-secondary fs-6">#{{ loop.index }}</span>
+                        <div class="stats-faction-thumb"
+                             style="background-image: url('{{ url_for('static', filename='images/' + (item.name|slugify_faction) + '.jpg') }}');"></div>
+                        <span class="fs-5 fw-bold">{{ item.name }}</span>
+                    </div>
+                    <span class="badge bg-success fs-6 px-3 py-2">{{ item.count }}x</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <div class="p-3 text-secondary fst-italic">Még nincs rögzített győztes faj.</div>
+            {% endif %}
+        </div>
+    </div>
+
+    {# 4. Játékosok, akik nyertek #}
+    <div class="card w-100">
+        <div class="card-header">
+            <h4 class="m-0">Játékosok, akik nyertek</h4>
+        </div>
+        <div class="card-body p-0">
+            {% if stats.top_winners %}
+            <ul class="list-group list-group-flush">
+                {% for item in stats.top_winners %}
+                <li class="list-group-item d-flex align-items-center justify-content-between py-2 px-3 gap-3">
+                    <div class="d-flex align-items-center gap-3 flex-wrap">
+                        <span class="badge bg-secondary fs-6">#{{ loop.index }}</span>
+                        <span class="fs-5 fw-bold trophy-btn"><span class="trophy is-winner">🏆</span> {{ item.name }}</span>
+                    </div>
+                    <span class="badge bg-warning text-dark fs-6 px-3 py-2">{{ item.count }}x</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <div class="p-3 text-secondary fst-italic">Még nincs győztes játékos rögzítve.</div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

@@ -3,20 +3,30 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TI4 Draft Manager</title>
+    <title>Twilight Imperium - 4. Draft Manager</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/icon.png') }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
 </head>
 <body>
     <nav class="navbar navbar-dark mb-4 shadow-lg">
         <div class="container">
-            <a class="navbar-brand" href="/">TI4 Draft Manager</a>
-            <div>
-                <a href="/?force=1" class="btn btn-outline-light btn-sm me-2">KEZDŐLAP</a>
-                <a href="/draft" class="btn btn-outline-warning btn-sm me-2">DRAFT</a>
-                <a href="/history" class="btn btn-outline-info btn-sm">ELŐZMÉNYEK</a>
-            </div>
-        </div>
+    <a class="navbar-brand d-inline-flex align-items-center gap-2" href="/">
+        <img src="{{ url_for('static', filename='images/icon.png') }}"
+             alt="TI4 ikon"
+             width="28"
+             height="28"
+             class="rounded">
+        <span>Twilight Imperium - 4. Draft Manager</span>
+    </a>
+    <div>
+        <a href="/?force=1" class="btn btn-outline-light btn-sm me-2">KEZDŐLAP</a>
+        <a href="/draft" class="btn btn-outline-warning btn-sm me-2">DRAFT</a>
+        <a href="/history" class="btn btn-outline-info btn-sm me-2">ELŐZMÉNYEK</a>
+        <a href="/stats" class="btn btn-outline-info btn-sm">STATISZTIKÁK</a>
+    </div>
+</div>
+
     </nav>
     <div class="container">
         {% with messages = get_flashed_messages(with_categories=true) %}

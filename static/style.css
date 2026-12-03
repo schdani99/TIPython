@@ -165,3 +165,31 @@ label {
 .trophy-btn .trophy { filter: grayscale(100%); opacity: 0.2; transition: all 0.2s; }
 .trophy-btn:hover .trophy { opacity: 0.6; }
 .trophy-btn .trophy.is-winner { filter: none; opacity: 1; text-shadow: 0 0 10px #ffc107; }
+
+/* --- STATS OLDAL: szélesebb, fekvő arányú frakciókép --- */
+.stats-faction-thumb {
+    position: relative;
+    width: 220px;
+    height: 64px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid #555;
+    background-color: #181818;
+    background-size: cover;
+    background-position: center;
+}
+
+.stats-faction-thumb::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.15) 0%, rgba(0, 0, 0, 0.55) 100%);
+}
+
+@media (max-width: 576px) {
+    .stats-faction-thumb {
+        width: 130px;
+        height: 52px;
+    }
+}

@@ -80,59 +80,8 @@ class GameParticipant(Base):
 
 
 
-def get_statistics(self, top_n: int = 5) -> dict:
-    drafted_counter = Counter()
-    played_counter = Counter()
-    won_faction_counter = Counter()
-    winner_player_counter = Counter()
 
-    faction_names = {f.id: f.name for f in self.get_all_factions()}
-    player_names = {p.id: p.name for p in self.get_all_players()}
 
-    games = self.get_all_games()  # vagy session.query(Game).all()
-
-    for game in games:
-        # 1. Sorsolt fajok (drafted_ids listából / JSON-ből)
-        for participant in game.participants:
-            for fid in getattr(participant, "drafted_ids", []) or []:
-                drafted_counter[fid] += 1
-
-        # 2. Lejátszott fajok és nyertesek (lezárt / rögzített meccseknél)
-        if getattr(game, "is_finished", True):
-            winner_id = getattr(game, "winner_player_id", None)
-            for participant in game.participants:
-                fid = getattr(participant, "faction_id", None)
-                pid = getattr(participant, "player_id", None)
-                if fid:
-                    played_counter[fid] += 1
-
-                is_winner = (
-                    getattr(participant, "is_winner", False)
-                    or (winner_id is not None and pid == winner_id)
-                )
-                if is_winner:
-                    if fid:
-                        won_faction_counter[fid] += 1
-                    if pid:
-                        winner_player_counter[pid] += 1
-
-    def format_items(counter: Counter, names_map: dict, label_key: str):
-        return [
-            {
-                "id": item_id,
-                label_key: names_map.get(item_id, f"ID #{item_id}"),
-                "count": count,
-            }
-            for item_id, count in counter.most_common(top_n)
-        ]
-
-    return {
-        "total_games": len(games),
-        "most_drafted_factions": format_items(drafted_counter, faction_names, "name"),
-        "most_played_factions": format_items(played_counter, faction_names, "name"),
-        "most_won_factions": format_items(won_faction_counter, faction_names, "name"),
-        "top_winners": format_items(winner_player_counter, player_names, "name"),
-    }
 
 
 def get_database_url(database_url=None):
@@ -434,3 +383,64 @@ class TIManager:
             self._global_ban_ids(), taken,late_join=True)
         self.session.commit()
         return participant
+
+    # ------------------------------------------------------------------
+    # Stats
+    # ------------------------------------------------------------------
+    def get_statistics(self, top_n: int = 5) -> dict:
+        drafted_counter = Counter()
+        played_counter = Counter()
+        won_faction_counter = Counter()
+        winner_player_counter = Counter()
+
+        all_factions = self.get_all_factions()
+        faction_names = {f.id: f.name for f in all_factions}
+        player_names = {p.id: p.name for p in self.session.query(Player).all()}
+
+        all_games = self.session.query(Game).options(selectinload(Game.participants)).all()
+        for game in all_games:
+            for participant in game.participants:
+                for fid in participant.drafted_ids:
+                    drafted_counter[fid] += 1
+
+        finished_games = self.get_finished_games()
+        for game in finished_games:
+            for participant in game.participants:
+                fid = participant.selected_faction_id
+                pid = participant.player_id
+                if fid:
+                    played_counter[fid] += 1
+                if game.winner_id is not None and pid == game.winner_id:
+                    winner_player_counter[pid] += 1
+                    if fid:
+                        won_faction_counter[fid] += 1
+
+        def format_factions(counter: Counter):
+            return [
+                {
+                    "id": item_id,
+                    "name": faction_names.get(item_id, f"ID #{item_id}"),
+                    "count": count,
+                }
+                for item_id, count in counter.most_common(top_n)
+            ]
+
+        def format_players(counter: Counter):
+            return [
+                {
+                    "id": item_id,
+                    "name": player_names.get(item_id, f"ID #{item_id}"),
+                    "count": count,
+                }
+                for item_id, count in counter.most_common(top_n)
+            ]
+
+        return {
+            "total_games": len(all_games),
+            "finished_games_count": len(finished_games),
+            "most_drafted_factions": format_factions(drafted_counter),
+            "most_played_factions": format_factions(played_counter),
+            "most_won_factions": format_factions(won_faction_counter),
+            "top_winners": format_players(winner_player_counter),
+        }
+
