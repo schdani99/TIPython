@@ -1,4 +1,5 @@
 import pytest
+import re
 
 
 @pytest.fixture
@@ -61,3 +62,4 @@ def test_select_faction_only_accepts_offered_faction(client, manager):
     not_offered = next(f.id for f in manager.get_all_factions() if f.id not in part.drafted_ids)
     client.post(f"/select_faction/{part.id}/{not_offered}")
     assert manager.get_active_game().participants[0].selected_faction_id is None
+

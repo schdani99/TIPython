@@ -14,15 +14,19 @@
                 <div class="d-grid gap-3">
                     {% for faction in p.options %}
                     {% set is_selected = (p.selected_faction_id == faction.id) %}
-                    <form action="{{ url_for('select_faction', participant_id=p.id, faction_id=faction.id) }}" method="post" class="m-0">
-                        <button type="submit" class="btn faction-option{% if is_selected %} is-selected{% endif %}"
-                                style="background-image: url('{{ url_for('static', filename='images/' + (faction.name|slugify_faction) + '.jpg') }}');">
-                            <span class="faction-label">
-                                {{ faction.name }}
-                                {% if is_selected %}<span class="ms-auto fs-3">&#10003;</span>{% endif %}
-                            </span>
-                        </button>
-                    </form>
+                    <div class="faction-wrap">
+                        <form action="{{ url_for('select_faction', participant_id=p.id, faction_id=faction.id) }}" method="post" class="m-0">
+                            <button type="submit" class="btn faction-option{% if is_selected %} is-selected{% endif %}"
+                                    style="background-image: url('{{ url_for('static', filename='images/' + (faction.name|slugify_faction) + '.jpg') }}');">
+                                <span class="faction-label">
+                                    {{ faction.name }}
+                                    {% if is_selected %}<span class="ms-auto fs-3">&#10003;</span>{% endif %}
+                                </span>
+                            </button>
+                        </form>
+                        <a class="faction-info" href="{{ faction.name|wiki_url }}" target="_blank" rel="noopener noreferrer"
+                           title="{{ faction.name }} a wikin" aria-label="{{ faction.name }} - leírás a wikin">i</a>
+                    </div>
                     {% endfor %}
                 </div>
             </div>

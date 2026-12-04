@@ -4,7 +4,7 @@ import re
 import sys
 from datetime import datetime
 from logging.handlers import RotatingFileHandler
-
+from wiki import wiki_url
 from flask import Flask, flash, redirect, render_template, request, url_for
 import db_manager
 from db_manager import DraftError, Session, TIManager
@@ -39,6 +39,7 @@ app.secret_key = os.environ.get('TI_SECRET_KEY', 'szupertitkos_kulcs_ti4')
 log.info("--- APP INDULÁSA... ---")
 db = TIManager()
 
+app.add_template_filter(wiki_url, 'wiki_url')
 
 @app.teardown_appcontext
 def close_session(_exc):
