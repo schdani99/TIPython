@@ -388,7 +388,7 @@ class TIManager:
     # Stats
     # ------------------------------------------------------------------
     def get_statistics(self, top_n: int = 5) -> dict:
-        drafted_counter = Counter()
+        rejected_counter = Counter()
         played_counter = Counter()
         won_faction_counter = Counter()
         winner_player_counter = Counter()
@@ -398,18 +398,23 @@ class TIManager:
         player_names = {p.id: p.name for p in self.session.query(Player).all()}
 
         all_games = self.session.query(Game).options(selectinload(Game.participants)).all()
-        for game in all_games:
-            for participant in game.participants:
-                for fid in participant.drafted_ids:
-                    drafted_counter[fid] += 1
-
         finished_games = self.get_finished_games()
+
         for game in finished_games:
             for participant in game.participants:
                 fid = participant.selected_faction_id
                 pid = participant.player_id
+
+                # 1. Felajánlott, de nem választott (poolban maradt) fajok
+                for offered_id in participant.drafted_ids:
+                    if offered_id != fid:
+                        rejected_counter[offered_id] += 1
+
+                # 2. Lejátszott fajok
                 if fid:
                     played_counter[fid] += 1
+
+                # 3. Győztes játékos és győztes faj
                 if game.winner_id is not None and pid == game.winner_id:
                     winner_player_counter[pid] += 1
                     if fid:
@@ -438,9 +443,10 @@ class TIManager:
         return {
             "total_games": len(all_games),
             "finished_games_count": len(finished_games),
-            "most_drafted_factions": format_factions(drafted_counter),
+            "most_rejected_factions": format_factions(rejected_counter),
             "most_played_factions": format_factions(played_counter),
             "most_won_factions": format_factions(won_faction_counter),
             "top_winners": format_players(winner_player_counter),
         }
+
 
